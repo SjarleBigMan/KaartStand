@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /groups/{code} {
+      // Alleen wie de volledige code kent, kan een groep openen. Groepen oplijsten kan niet.
+      allow get, update: if code.matches('^[A-Z2-9]{12}$');
+      allow create: if code.matches('^[A-Z2-9]{12}$');
+      allow list, delete: if false;
+
+      match /matches/{matchId} {
+        allow read, delete: if code.matches('^[A-Z2-9]{12}$');
+        allow create, update: if code.matches('^[A-Z2-9]{12}$')
+          && request.resource.data.players is list
+          && request.resource.data.winners is list
+          && request.resource.data.status in ['open', 'done'];
+      }
+    }
+  }
+}
